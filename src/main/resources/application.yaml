@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: person-car-service
+
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/uzumdb}
+    username: ${SPRING_DATASOURCE_USERNAME:uzum}
+    password: ${SPRING_DATASOURCE_PASSWORD:uzum}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate.format_sql: true
+      hibernate.dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  jackson:
+    date-format: dd.MM.yyyy
+    serialization:
+      write-dates-as-timestamps: false
+
+server:
+  port: 8080
