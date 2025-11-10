@@ -25,6 +25,5 @@ public class PersonWithCarsResponse {
         private Long id;
         private String model;
         private Integer horsepower;
-        private Long ownerId;
     }
 }

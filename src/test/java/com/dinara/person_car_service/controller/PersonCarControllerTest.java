@@ -79,7 +79,7 @@ class PersonCarControllerTest {
     void getPersonWithCars_shouldReturnResponse() throws Exception {
         Long personId = 1L;
         PersonWithCarsResponse.CarItem carItem =
-                new PersonWithCarsResponse.CarItem(1L, "BMW-X5", 300, personId);
+                new PersonWithCarsResponse.CarItem(1L, "BMW-X5", 300);
         PersonWithCarsResponse response =
                 new PersonWithCarsResponse(personId, "Dinara",
                         LocalDate.of(2000, 1, 1), List.of(carItem));

@@ -9,11 +9,13 @@ import com.dinara.person_car_service.model.Person;
 import com.dinara.person_car_service.repository.CarRepository;
 import com.dinara.person_car_service.repository.PersonRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PersonService {
@@ -23,38 +25,44 @@ public class PersonService {
 
     @Transactional
     public void createPerson(CreatePersonRequest request) {
+        log.info("Запрос на создание человека: id={}, name='{}', birthdate={}",
+                request.getId(), request.getName(), request.getBirthdate());
+
         if (personRepository.existsById(request.getId())) {
-            throw new BadRequestException("Person with id " + request.getId() + " already exists");
+            log.warn("Попытка создать человека с уже существующим id={}", request.getId());
+            throw new BadRequestException("Человек с таким id " + request.getId() + " уже существует");
         }
 
         if (!request.getBirthdate().isBefore(java.time.LocalDate.now())) {
-            throw new BadRequestException("birthdate must be in the past");
+            log.warn("Дата рождения не в прошлом: birthdate={} для id={}",
+                    request.getBirthdate(), request.getId());
+            throw new BadRequestException("дата рождения, должно быть, осталась в прошлом");
         }
 
         Person person = Person.builder()
-                .id(request.getId())
                 .name(request.getName())
                 .birthdate(request.getBirthdate())
                 .build();
 
         personRepository.save(person);
+        log.info("Человек успешно сохранен: id={}, name='{}'",
+                person.getId(), person.getName());
     }
 
     @Transactional(readOnly = true)
     public PersonWithCarsResponse getPersonWithCars(Long personId) {
+        log.info("Запрос на получение человека с машинами: personId={}", personId);
+
         Person person = personRepository.findById(personId)
-                .orElseThrow(() -> new NotFoundException("Person with id " + personId + " not found"));
+                .orElseThrow(() -> {
+                    log.warn("Человек с id={} не найдена", personId);
+                   return new NotFoundException("Человек с id " + personId + " не найден");
+                });
 
-        List<Car> cars = carRepository.findAllByOwnerId(personId);
+        List<PersonWithCarsResponse.CarItem> carItems =
+                carRepository.findCarItemsByOwnerId(personId);
 
-        List<PersonWithCarsResponse.CarItem> carItems = cars.stream()
-                .map(car -> new PersonWithCarsResponse.CarItem(
-                        car.getId(),
-                        car.getModel(),
-                        car.getHorsepower(),
-                        car.getOwner().getId()
-                ))
-                .toList();
+        log.info("Для personId={} найдено машин: {}", personId, carItems.size());
 
         return new PersonWithCarsResponse(
                 person.getId(),
